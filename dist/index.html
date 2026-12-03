@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17132e">
+  <meta name="description" content="在三层办公室躲避巡逻的领导，抢在18:00前打卡下班。">
+  <title>领导来了！18:00 绝地打卡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+  <div id="game" aria-label="三维办公室"></div>
+  <div class="shade"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">逃</span><div><strong>领导来了！</strong><small>18:00 绝地打卡</small></div></div>
+    <div class="top-actions">
+      <button id="sound" class="icon-button" aria-label="开启声音" title="音乐与音效" aria-pressed="false">♫</button>
+      <button id="pause" class="icon-button" aria-label="暂停游戏" title="暂停">Ⅱ</button>
+    </div>
+  </header>
+  <main id="hud" class="hud" hidden>
+    <div class="mission">
+      <span id="floor" class="floor"></span>
+      <strong id="objective"></strong>
+      <div id="goal-slots" class="goal-slots"></div>
+    </div>
+    <div class="clock"><span>打卡截止</span><strong id="timer">01:00</strong><small id="excuse">借口 ×1</small></div>
+    <div class="danger-panel"><strong id="alert-label">保持低调</strong><div class="danger-track"><i id="alert-fill"></i></div></div>
+  </main>
+  <main id="desk-hud" class="desk-hud" hidden>
+    <section class="desk-task-panel">
+      <div class="desk-kicker"><span id="desk-shift">第一班 · 正常值班</span><span id="desk-done">0 / 5 任务</span></div>
+      <strong id="desk-task-title">等领导派任务</strong>
+      <div id="desk-task-meta">收到任务后按「处理任务」</div>
+      <div class="desk-meter"><i id="desk-task-progress"></i></div>
+    </section>
+    <section class="desk-time-panel">
+      <span>离下班还有</span><strong id="desk-timer">00:58</strong>
+      <small id="desk-warnings">被发现 0 / 2</small>
+    </section>
+    <section id="desk-look" class="desk-look">
+      <strong id="desk-boss-status">领导坐在工位上</strong>
+      <div class="desk-meter"><i id="desk-risk"></i></div>
+      <div class="desk-score"><span>已存</span><b id="desk-score">0 / 95</b></div>
+      <button id="desk-cover" class="desk-cover" type="button" aria-label="同事掩护，一次机会" title="同事掩护 · C">同事掩护 ×1</button>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="controls" class="controls" hidden>
+    <div id="joystick" class="joystick" aria-label="拖动摇杆移动"><div class="joy-ring"></div><div id="stick" class="stick"></div><span>移动</span></div>
+    <div class="actions">
+      <button id="phone" class="action phone"><span class="action-icon" aria-hidden="true">☎</span><strong>假电话</strong><small id="phone-count">×2</small></button>
+      <button id="hide" class="action hide"><span class="action-icon" aria-hidden="true">▤</span><strong id="hide-label">躲工位</strong><small id="hide-hint">蓝圈内</small></button>
+      <button id="sprint" class="action sprint"><span class="action-icon" aria-hidden="true">ϟ</span><strong>溜了溜了</strong><div class="action-meter"><i id="stamina-fill"></i></div></button>
+    </div>
+  </div>
+  <div id="desk-controls" class="desk-controls" hidden>
+    <button id="desk-work" class="desk-button work"><span aria-hidden="true">▤</span><b>处理任务</b><small>电脑按 E</small></button>
+    <button id="desk-clockout" class="desk-button work" hidden><span aria-hidden="true">✓</span><b>打卡下班</b><small>电脑按 E</small></button>
+    <button id="desk-phone" class="desk-button peek" aria-pressed="false"><span aria-hidden="true">▣</span><b id="desk-phone-label">偷玩手机</b><small>电脑按空格</small></button>
+  </div>
+  <div class="desk-dock">
+    <section id="desk-workbench" class="desk-workbench" aria-label="当前工作" hidden>
+      <header><b id="desk-card-title"></b><span id="desk-card-step"></span></header>
+      <div id="desk-work-content"></div>
+      <small id="desk-card-note" class="desk-card-note"></small>
+    </section>
+    <section id="desk-screen" class="desk-screen" aria-label="手机游戏：深海捞宝" hidden>
+      <header><b>深海捞宝</b><span id="dive-alert" hidden>快收手机</span><button id="dive-cover" type="button" hidden>叫同事</button><strong id="dive-loot">待存 0</strong></header>
+      <div id="dive-board" class="dive-board">
+        <button type="button" class="dive-lane" aria-label="向左路游"><span>1</span></button>
+        <button type="button" class="dive-lane" aria-label="向中路游"><span>2</span></button>
+        <button type="button" class="dive-lane" aria-label="向右路游"><span>3</span></button>
+        <div id="dive-objects" class="dive-objects" aria-hidden="true"></div>
+        <div id="dive-fish" class="dive-fish" aria-hidden="true">🐠</div>
+      </div>
+      <div class="dive-footer"><span id="dive-message">点三条泳道，捞宝躲螃蟹</span><b id="dive-combo">连捞 0</b></div>
+    </section>
+  </div>
+  <section id="overlay" class="overlay">
+    <div class="intro" id="intro">
+      <h1>领导来了<span>！</span><br><em>18:00 绝地打卡</em></h1>
+      <p>电梯就在那头。领导也在。</p>
+      <div class="tips">
+        <div><i>☎</i><span><b>假电话</b><small>朝面向的方向丢出去，引走领导</small></span></div>
+        <div><i>▤</i><span><b>躲工位</b><small>走进椅子下的蓝圈，就地装忙</small></span></div>
+        <div><i>ϟ</i><span><b>溜了溜了</b><small>按住冲刺，跑步声也会引人过来</small></span></div>
+      </div>
+      <button id="start" class="primary">开始摸鱼</button>
+      <button id="start-desk" class="mode-button"><span>▣</span><span>工位摸鱼 <small>五种急件，趁领导没看见捞个宝</small></span></button>
+      <button id="continue" class="secondary" hidden>继续上次的关卡</button>
+      <div class="key-guide">WASD / 方向键移动 · Shift 冲刺 · 空格躲藏 · E 假电话</div>
+    </div>
+    <div id="result" class="dialog" hidden>
+      <div id="result-mark" class="result-mark" aria-hidden="true"></div>
+      <p id="result-floor" class="floor"></p><h2 id="result-title"></h2><p id="result-copy"></p>
+      <div id="result-stats" class="result-stats"></div>
+      <button id="again" class="primary"></button><button id="back" class="secondary">返回首页</button>
+    </div>
+    <div id="paused" class="dialog" hidden>
+      <h2>偷偷歇一会儿</h2><p>倒计时已暂停。</p>
+      <button id="resume" class="primary">继续摸鱼</button><button id="restart" class="secondary">重新开始本关</button><button id="pause-home" class="secondary">返回首页</button>
+    </div>
+  </section>
+  <section id="load-error" class="overlay centered" hidden><div class="dialog"><h2>3D 画面没能启动</h2><p>请换一个支持 WebGL 的浏览器再试。</p></div></section>
+  <audio id="soundtrack" preload="none" hidden></audio>
+  <script src="vendor/three.min.js"></script>
+  <script src="levels.js"></script>
+  <script src="office.js"></script>
+  <script src="desk-dive.js"></script>
+  <script src="desk-work.js"></script>
+  <script src="desk-mode.js"></script>
+  <script src="music.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name":"office-escape","version":"1.0.0","private":true,"scripts":{"start":"node server.cjs","check":"node --check dist/levels.js && node --check dist/office.js && node --check dist/desk-dive.js && node --check dist/desk-work.js && node --check dist/desk-mode.js && node --check dist/game.js"}}
